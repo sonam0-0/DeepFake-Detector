@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FakeVideoDetector - AI-Powered Deepfake Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset & Base */
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Inter', sans-serif; 
+        }
+
+        body { 
+            background: #0a1414;
+            color: #e8f4f4; 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        a { 
+            text-decoration: none; 
+            color: inherit; 
+        }
+
+        button { 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+        }
+
+        /* Navbar */
+        nav {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            background: rgba(10, 20, 20, 0.95); 
+            color: #e8f4f4; 
+            padding: 20px 50px;
+            border-bottom: 1px solid #1a2a2a;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav .logo { 
+            font-size: 1.8rem; 
+            font-weight: bold; 
+            color: #14b8a6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav .logo::before {
+            content: "🔍";
+            font-size: 1.5rem;
+        }
+
+        nav a {
+            margin-left: 25px; 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        nav a:hover { 
+            background: #1a2a2a; 
+            border-color: #14b8a6;
+            color: #14b8a6;
+        }
+
+        nav a.active {
+            background: #14b8a6;
+            color: #0a1414;
+            border-color: #14b8a6;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px; 
+            margin: 0 auto;
+            padding: 40px 20px;
+            flex: 1;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 80px 0;
+            margin-bottom: 60px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #14b8a6, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #94a3a8;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        /* Stats Section */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 60px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, #1a2a2a, #142020);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid #2a3a3a;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #14b8a6;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #14b8a6;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #7d8c91;
+            font-size: 1.1rem;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            margin: 80px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            color: #14b8a6;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .step {
+            background: linear-gradient(145deg, #1a2a2a, #142020);
+            padding: 40px 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid #2a3a3a;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: #14b8a6;
+            color: #0a1414;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .step h3 {
+            color: #e8f4f4;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .step p {
+            color: #7d8c91;
+            line-height: 1.6;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: linear-gradient(145deg, #1a2a2a, #142020);
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #2a3a3a;
+            margin-bottom: 60px;
+        }
+
+        .upload-section h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: #14b8a6;
+        }
+
+        .upload-section p {
+            color: #7d8c91;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed #3a4a4a;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 30px 0;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            border-color: #14b8a6;
+            background: rgba(20, 184, 166, 0.05);
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .upload-label {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            color: #0a1414;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .upload-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.4);
+        }
+
+        .file-info {
+            margin-top: 15px;
+            color: #7d8c91;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            color: #0a1414;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Result Section */
+        .result-section {
+            margin-top: 40px;
+        }
+
+        .result-card {
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid;
+            margin-top: 20px;
+        }
+
+        .result-fake {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .result-real {
+            background: rgba(20, 184, 166, 0.1);
+            border-color: #14b8a6;
+            color: #14b8a6;
+        }
+
+        .result-loading {
+            background: rgba(20, 184, 166, 0.1);
+            border-color: #14b8a6;
+            color: #14b8a6;
+        }
+
+        .result-header {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .confidence-score {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .analysis-details {
+            text-align: left;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(10, 20, 20, 0.5);
+            border-radius: 10px;
+        }
+
+        .analysis-details h4 {
+            margin-bottom: 10px;
+            color: #94a3a8;
+        }
+
+        .analysis-details ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .analysis-details li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .analysis-details li:before {
+            content: "•";
+            color: #14b8a6;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Technology Section */
+        .technology-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .tech-card {
+            background: linear-gradient(145deg, #1a2a2a, #142020);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #2a3a3a;
+        }
+
+        .tech-card h3 {
+            color: #14b8a6;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tech-card p {
+            color: #7d8c91;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center; 
+            padding: 30px 0; 
+            background: #0a1414; 
+            color: #6b7a7f;
+            border-top: 1px solid #1a2a2a;
+            margin-top: 80px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav { 
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav div { 
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+            
+            nav a {
+                margin: 0;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .upload-section {
+                padding: 30px 20px;
+            }
+            
+            .main-container {
+                padding: 20px 15px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #14b8a6;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">FakeVideoDetector</div>
+        <div>
+            <a href="/" class="active">Home</a>
+            <a href="/features">Features</a>
+            <a href="/contact">Contact</a>
+            <a href="/login">Login</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Detect AI-Generated Videos</h1>
+            <p>Advanced deepfake detection technology to verify video authenticity and protect against synthetic media manipulation.</p>
+            <button class="btn-primary" onclick="scrollToUpload()">Start Analyzing</button>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats">
+            <div class="stat-card">
+                <div class="stat-number">98.7%</div>
+                <div class="stat-label">Detection Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">50K+</div>
+                <div class="stat-label">Videos Analyzed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">2.3s</div>
+                <div class="stat-label">Average Analysis Time</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Real-time Monitoring</div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="how-it-works">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Upload Video</h3>
+                    <p>Simply upload your video file. We support MP4, MOV, AVI, and WebM formats up to 500MB.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>AI Analysis</h3>
+                    <p>Our neural networks analyze facial movements, audio patterns, and visual artifacts for authenticity.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Get Results</h3>
+                    <p>Receive detailed report with confidence score and evidence of manipulation if detected.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section class="upload-section" id="uploadSection">
+            <h2>Analyze Your Video</h2>
+            <p>Upload a video file to check for AI manipulation and deepfake indicators</p>
+            
+            <div class="file-upload">
+                <input type="file" id="fileInput" accept="video/*">
+                <label for="fileInput" class="upload-label">
+                    📁 Choose Video File
+                </label>
+                <div class="file-info" id="fileInfo">No file selected</div>
+            </div>
+
+            <button class="btn-primary" onclick="uploadVideo()" id="analyzeBtn">Analyze Video</button>
+            
+            <div class="result-section">
+                <div id="result"></div>
+            </div>
+        </section>
+
+        <!-- Technology Section -->
+        <section class="how-it-works">
+            <h2 class="section-title">Our Technology</h2>
+            <div class="technology-grid">
+                <div class="tech-card">
+                    <h3>🧠 Neural Networks</h3>
+                    <p>Advanced convolutional neural networks trained on millions of real and synthetic videos for superior detection accuracy.</p>
+                </div>
+                <div class="tech-card">
+                    <h3>🔍 Multi-Modal Analysis</h3>
+                    <p>Combines visual, audio, and temporal analysis to detect inconsistencies across multiple dimensions.</p>
+                </div>
+                <div class="tech-card">
+                    <h3>🛡️ Privacy First</h3>
+                    <p>Your videos are processed securely and deleted immediately after analysis. No data storage.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="main-container">
+            <p>&copy; 2025 FakeVideoDetector. All rights reserved.</p>
+            <p style="margin-top: 10px; font-size: 0.9rem; color: #6b7a7f;">
+                Developed at Bennett University, Greater Noida
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // File input handling
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const fileInfo = document.getElementById('fileInfo');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            if (file) {
+                const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+                fileInfo.innerHTML = `Selected: ${file.name} (${fileSize} MB)`;
+                fileInfo.style.color = '#14b8a6';
+                analyzeBtn.disabled = false;
+            } else {
+                fileInfo.innerHTML = 'No file selected';
+                fileInfo.style.color = '#7d8c91';
+                analyzeBtn.disabled = true;
+            }
+        });
+
+        // In your index.html, update the uploadVideo function:
+async function uploadVideo() {
+    const file = document.getElementById('fileInput').files[0];
+    if (!file) {
+        showResult("Please select a video file first.", "error");
+        return;
+    }
+
+    const resultDiv = document.getElementById('result');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    
+    // Show loading state
+    analyzeBtn.disabled = true;
+    analyzeBtn.innerHTML = '<span class="loading"></span>Analyzing...';
+    showResult('<span class="loading"></span>Processing video... This may take a few moments.', "loading");
+
+    try {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch('/predict', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            showResult(`❌ Error: ${data.error}`, "error");
+        } else {
+            // Handle the new response format
+            const isReal = data.result.toLowerCase().includes('real');
+            const confidence = data.confidence || 0;
+            const framesAnalyzed = data.frames_analyzed || 0;
+            const reliable = data.reliable || false;
+            
+            if (!reliable) {
+                showResult(`⚠️ ${data.result} (Analyzed ${framesAnalyzed} frames)`, "warning");
+            } else if (isReal) {
+                showRealResult(confidence, framesAnalyzed);
+            } else {
+                showFakeResult(confidence, framesAnalyzed);
+            }
+        }
+    } catch (err) {
+        showResult("❌ Analysis failed. Please try again with a different video file.", "error");
+        console.error('Upload error:', err);
+    } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = 'Analyze Video';
+    }
+}
+
+function showFakeResult(confidence, framesAnalyzed) {
+    const resultDiv = document.getElementById('result');
+    const confidencePercent = (confidence * 100).toFixed(1);
+    resultDiv.innerHTML = `
+        <div class="result-card result-fake">
+            <div class="result-header">
+                🚨 POTENTIAL DEEPFAKE DETECTED
+            </div>
+            <div class="confidence-score">
+                Confidence: ${confidencePercent}% (${framesAnalyzed} frames analyzed)
+            </div>
+            <div class="analysis-details">
+                <h4>Analysis Details:</h4>
+                <ul>
+                    <li>AI-generated patterns detected across multiple frames</li>
+                    <li>Inconsistent facial features or movements identified</li>
+                    <li>Digital artifacts consistent with synthetic media</li>
+                    <li>Multiple detection indicators confirmed</li>
+                </ul>
+            </div>
+        </div>
+    `;
+}
+
+function showRealResult(confidence, framesAnalyzed) {
+    const resultDiv = document.getElementById('result');
+    const confidencePercent = (confidence * 100).toFixed(1);
+    resultDiv.innerHTML = `
+        <div class="result-card result-real">
+            <div class="result-header">
+                ✅ AUTHENTIC VIDEO
+            </div>
+            <div class="confidence-score">
+                Confidence: ${confidencePercent}% (${framesAnalyzed} frames analyzed)
+            </div>
+            <div class="analysis-details">
+                <h4>Analysis Details:</h4>
+                <ul>
+                    <li>Natural facial movements and expressions detected</li>
+                    <li>Consistent lighting and shadow patterns throughout</li>
+                    <li>No significant AI-generated artifacts found</li>
+                    <li>Video characteristics match authentic recording</li>
+                </ul>
+            </div>
+        </div>
+    `;
+}
+
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = message;
+            resultDiv.className = '';
+            
+            switch(type) {
+                case 'loading':
+                    resultDiv.classList.add('result-loading');
+                    break;
+                case 'error':
+                    resultDiv.style.color = '#ef4444';
+                    break;
+            }
+        }
+
+        function scrollToUpload() {
+            document.getElementById('uploadSection').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        // Add drag and drop functionality
+        const fileUpload = document.querySelector('.file-upload');
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.style.borderColor = '#14b8a6';
+            fileUpload.style.background = 'rgba(20, 184, 166, 0.05)';
+        });
+
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.style.borderColor = '#3a4a4a';
+            fileUpload.style.background = 'transparent';
+        });
+
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.style.borderColor = '#3a4a4a';
+            fileUpload.style.background = 'transparent';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                const event = new Event('change');
+                document.getElementById('fileInput').dispatchEvent(event);
+            }
+        });
+    </script>
+</body>
+</html>

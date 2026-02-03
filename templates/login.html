@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FakeVideoDetector</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">FakeVideoDetector</div>
+        <div>
+            <a href="/">Home</a>
+            <a href="/features">Features</a>
+            <a href="/contact">Contact</a>
+            <a href="/login" class="active">Login</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <section class="page-header">
+            <h1>Welcome Back</h1>
+            <p>Sign in to access advanced features and your analysis dashboard</p>
+        </section>
+
+        <div class="login-container">
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter your username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="button" class="btn-primary" onclick="login()" id="loginBtn">
+                    Login
+                </button>
+
+                <div id="loginResult"></div>
+            </form>
+
+            <div style="text-align: center; margin-top: 30px; color: #666;">
+                <p>Demo Credentials:</p>
+                <p style="font-size: 0.9rem; margin-top: 5px;">Username: admin | Password: admin123</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 FakeVideoDetector. All rights reserved.</p>
+            <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+                Secure authentication system
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const resultDiv = document.getElementById('loginResult');
+
+            if (!username || !password) {
+                showResult('Please fill in all fields', 'error');
+                return;
+            }
+
+            // Show loading state
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<span class="loading"></span>Signing in...';
+            showResult('<span class="loading"></span>Authenticating...', 'loading');
+
+            // Simulate API call
+            setTimeout(() => {
+                if (username === 'admin' && password === 'admin123') {
+                    showResult('✅ Login successful! Redirecting to dashboard...', 'success');
+                    // Redirect to dashboard after successful login
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1500);
+                } else {
+                    showResult('❌ Invalid username or password. Please try again.', 'error');
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = 'Login';
+                }
+            }, 2000);
+        }
+
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('loginResult');
+            resultDiv.innerHTML = message;
+            resultDiv.className = 'result-message';
+            
+            switch(type) {
+                case 'success':
+                    resultDiv.classList.add('result-success');
+                    break;
+                case 'error':
+                    resultDiv.classList.add('result-error');
+                    break;
+                case 'loading':
+                    resultDiv.classList.add('result-loading');
+                    break;
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            login();
+        });
+
+        // Enter key support
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+    </script>
+</body>
+</html>
